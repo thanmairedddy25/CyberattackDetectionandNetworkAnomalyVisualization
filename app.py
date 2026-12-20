@@ -1,11 +1,12 @@
 import os, sqlite3, random, time
 from datetime import datetime
-from flask import Flask, jsonify, request, render_template, Response
+from flask import Flask, jsonify, request, Response
+from ui import INDEX_HTML
 import pandas as pd
 from traffic import Detector, row, ip_ext, PROTOS, ATTACKS
 
 DB = '/tmp/cybershield.db' if os.environ.get('VERCEL') else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cybershield.db')  # Vercel only allows writes in /tmp
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
 det = Detector()
 SCHEMA = '''create table if not exists packets(id integer primary key autoincrement,batch int,ts text,epoch real,src text,dst text,direction text,proto text,size int,port int,rate real,payload text,status text,attack text,risk text,score real);
 create table if not exists alerts(id integer primary key autoincrement,ts text,epoch real,src text,attack text,risk text,score real,count int,resolved int default 0);'''
@@ -60,7 +61,11 @@ def mixed(n, p_attack):
 
 
 @app.get('/')
-def index(): return render_template('index.html')
+def index(): return Response(INDEX_HTML, mimetype='text/html')
+
+@app.get('/favicon.ico')
+@app.get('/favicon.png')
+def favicon(): return '', 204
 
 @app.get('/api/state')
 def get_state(): return jsonify(state())

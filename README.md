@@ -4,7 +4,7 @@ An academic SOC-style dashboard. **All traffic is synthetic**; nothing scans or 
 
 ## Run locally
 ```bash
-cd cybershield
+cd cyberattack
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
